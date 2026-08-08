@@ -1,0 +1,21 @@
+name: Verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint PHP
+        run: find upload tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Test URL rewriting
+        run: php tests/test-url-rewrite.php
+      - name: Build and verify installer
+        shell: pwsh
+        run: ./build.ps1

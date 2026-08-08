@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<modification>
+  <name>Language Prefix SEO</name>
+  <code>language-prefix-seo</code>
+  <version>1.0.0</version>
+  <author>mihailovs2000</author>
+  <link>https://github.com/mihailovs2000/opencart3-language-prefix-seo</link>
+  <file path="system/config/catalog.php">
+    <operation>
+      <search><![CDATA['startup/language_url']]></search>
+      <add position="replace"><![CDATA['startup/language_url',
+	'startup/language_prefix_seo']]></add>
+    </operation>
+  </file>
+  <file path="catalog/controller/startup/startup.php">
+    <operation>
+      <search><![CDATA[$is_ajax = isset($this->request->server['HTTP_X_REQUESTED_WITH'])]]></search>
+      <add position="before"><![CDATA[
+		if ($this->config->get('module_language_prefix_seo_status') && isset($this->request->get['_route_']) && is_string($this->request->get['_route_'])) {
+			$language_prefixes = $this->config->get('module_language_prefix_seo_prefixes');
+			$route_parts = explode('/', trim($this->request->get['_route_'], '/'));
+			$route_prefix = isset($route_parts[0]) ? $route_parts[0] : '';
+
+			if (is_array($language_prefixes)) {
+				foreach ($language_prefixes as $language_code => $language_prefix) {
+					if ($language_prefix !== '' && $route_prefix === $language_prefix && isset($languages[$language_code])) {
+						array_shift($route_parts);
+						$this->request->get['language'] = $language_code;
+						$this->config->set('module_language_prefix_seo_detected', true);
+
+						if ($route_parts) {
+							$this->request->get['_route_'] = implode('/', $route_parts);
+						} else {
+							unset($this->request->get['_route_']);
+						}
+
+						break;
+					}
+				}
+			}
+		}
+
+]]></add>
+    </operation>
+  </file>
+</modification>
